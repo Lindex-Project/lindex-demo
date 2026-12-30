@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LINDEX — Alex Morgan walkthrough</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --navy:#0B1B2E; --navy-2:#102941; --navy-active:#12463C;
+  --teal:#0E7C66; --teal-d:#0A5F4E; --teal-t:#0B6E57;
+  --mint:#E9F7F1; --mint-2:#CFEEE2; --mint-br:#BFE3D6;
+  --ink:#0F1B28; --ink-2:#44586B; --muted:#6B7C8C;
+  --line:#E4E9ED; --line-2:#EFF3F5; --bg:#FFFFFF; --bg-2:#FAFBFC;
+  --amber:#8A6516; --amber-bg:#FDF6E6; --amber-br:#EBDCB4;
+  --lock:#7A3340; --lock-bg:#FBF1F3; --lock-br:#EBD2D7;
+  --r:12px; --r-s:8px;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.22;letter-spacing:-.011em}
+p{margin:0 0 .8em}p:last-child{margin-bottom:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+.app{display:grid;grid-template-columns:248px minmax(0,1fr) 400px;min-height:100vh}
+
+/* ---------------- sidebar ---------------- */
+.side{background:var(--navy);color:#E7EDF3;padding:26px 16px;display:flex;flex-direction:column;gap:30px}
+.brand{font-size:25px;font-weight:800;letter-spacing:.08em;padding:0 10px}
+.side nav{display:flex;flex-direction:column;gap:4px}
+.nav{display:flex;align-items:center;gap:13px;padding:11px 14px;border-radius:var(--r-s);color:#AFC0D0;font-size:15.5px;font-weight:500;width:100%;text-align:left}
+.nav:hover{background:var(--navy-2);color:#fff}
+.nav[aria-current="true"]{background:var(--navy-active);color:#fff;font-weight:600}
+.nav svg{width:19px;height:19px;flex:none;opacity:.95}
+.side-foot{margin-top:auto;padding:0 12px;font-size:12.5px;color:#7F94A8;line-height:1.5}
+.side-foot b{color:#B7C7D5;font-weight:600;display:block;margin-bottom:3px}
+
+/* ---------------- main ---------------- */
+.main{padding:24px 30px 60px;min-width:0;border-right:1px solid var(--line)}
+.crumbs{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.crumbs .c{color:var(--teal);font-weight:600;font-size:15px}
+.crumbs .s{color:var(--muted)}
+.crumbs .cur{color:var(--ink-2);font-weight:500}
+.chip{margin-left:auto;background:#EEF2F5;color:var(--ink-2);font-size:13px;font-weight:600;padding:6px 13px;border-radius:var(--r-s)}
+
+.title-row{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.title-row h1{font-size:38px;letter-spacing:-.025em}
+.sub{color:var(--ink-2);font-size:19px;margin-top:3px}
+.pill{margin-left:auto;background:var(--mint-2);color:var(--teal-t);font-weight:700;font-size:15px;padding:8px 20px;border-radius:var(--r-s)}
+
+.tabs{display:flex;gap:30px;margin:26px 0 0;border-bottom:1px solid var(--line)}
+.tab{padding:0 0 12px;font-size:16.5px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--ink-2)}
+.tab[aria-current="true"]{color:var(--teal);border-bottom-color:var(--teal)}
+.pane{display:none;padding-top:24px}
+.pane.on{display:block}
+
+/* ---------------- cards ---------------- */
+.card{border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;margin-bottom:20px;background:var(--bg)}
+.card h3{font-size:19px;margin-bottom:16px}
+.next{border:1px solid var(--mint-br);background:linear-gradient(180deg,#F1FAF6,#E9F7F1);border-radius:var(--r);padding:20px 24px;margin-bottom:20px;display:block;width:100%;text-align:left}
+.next:hover{border-color:var(--teal);background:#E4F4ED}
+.next .lab{color:var(--teal);font-weight:700;font-size:16px;margin-bottom:5px}
+.next .act{font-size:21px;font-weight:700;letter-spacing:-.015em}
+.next .due{display:flex;align-items:center;gap:9px;color:var(--ink-2);font-size:16px;margin-top:11px}
+.next .due svg{width:17px;height:17px;color:var(--muted)}
+
+.tl{list-style:none;margin:0;padding:0}
+.tl li{border-bottom:1px solid var(--line-2)}
+.tl li:last-child{border-bottom:0}
+.tl button,.tl .static{display:grid;grid-template-columns:5.6em 1fr auto;gap:16px;align-items:baseline;width:100%;text-align:left;padding:14px 8px 14px 2px;border-radius:var(--r-s)}
+.tl button:hover{background:var(--bg-2)}
+.tl .d{color:var(--muted);font-size:15px}
+.tl .e{font-size:16.5px;font-weight:500}
+.tl .go{color:var(--teal);font-size:13.5px;font-weight:600;opacity:0}
+.tl button:hover .go{opacity:1}
+
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:14px 2px;border-bottom:1px solid var(--line-2)}
+.rows li:last-child{border-bottom:0}
+.rows .ic{width:34px;height:34px;border-radius:var(--r-s);background:var(--mint);color:var(--teal);display:grid;place-items:center}
+.rows .ic svg{width:17px;height:17px}
+.rows .nm{font-size:16px;font-weight:600}
+.rows .mt{font-size:13.5px;color:var(--muted);margin-top:1px}
+.rows .open{color:var(--teal);font-weight:600;font-size:14px;white-space:nowrap}
+
+.task{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line-2);align-items:start}
+.task:last-child{border-bottom:0}
+.box{width:19px;height:19px;border:2px solid #C3CFD9;border-radius:5px;margin-top:2px;flex:none}
+.task.hot{background:var(--mint);border-radius:var(--r-s);padding:15px 14px;border-bottom:0;margin-bottom:8px}
+.task.hot .box{border-color:var(--teal)}
+.task .t{font-size:16px;font-weight:600}
+.task .m{font-size:13.5px;color:var(--muted);margin-top:2px}
+
+/* ---------------- document ---------------- */
+.doc{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.doc-h{background:var(--bg-2);border-bottom:1px solid var(--line);padding:16px 24px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.doc-h h3{font-size:17.5px}
+.doc-h .meta{color:var(--muted);font-size:13.5px;margin-left:auto}
+.doc-b{padding:28px 32px;font-size:15.5px;line-height:1.68;color:#16232F}
+.doc-b .hd{color:var(--muted);font-size:13.5px;margin-bottom:20px}
+.doc-b strong{font-weight:650}
+.sig{margin-top:22px;color:var(--ink-2)}
+
+.lock{border:1px solid var(--lock-br);background:var(--lock-bg);border-radius:var(--r);padding:18px 22px;margin-bottom:20px}
+.lock .hdr{display:flex;align-items:center;gap:9px;color:var(--lock);font-weight:700;font-size:14.5px;margin-bottom:9px}
+.lock .hdr svg{width:15px;height:15px}
+.lock p{font-size:15px;color:#4A2A32}
+.lock .by{font-size:13px;color:#8B6670;margin-top:11px}
+
+.gap{border:1px solid var(--amber-br);background:var(--amber-bg);border-radius:var(--r);padding:17px 21px;margin-bottom:20px}
+.gap h4{color:var(--amber);font-size:14.5px;margin-bottom:7px}
+.gap p,.gap li{font-size:14.5px;color:#5C4511}
+.gap ul{margin:6px 0 0;padding-left:19px}
+
+.wn{border-left:3px solid var(--mint-br);padding:2px 0 2px 15px;margin:18px 0;font-size:14px;color:var(--ink-2);max-width:66ch}
+.wn b{color:var(--teal-t);font-weight:650}
+
+/* ---------------- ask rail ---------------- */
+.ask{padding:24px 26px 60px;background:var(--bg-2);min-width:0}
+.ask h2{font-size:27px;letter-spacing:-.02em;margin-bottom:18px}
+.ask-q{background:var(--mint-2);color:#0C3A2F;border-radius:var(--r);padding:15px 19px;font-size:17px;font-weight:500;margin-bottom:14px;line-height:1.4}
+.ask-a{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:19px 21px;margin-bottom:9px}
+.ask-a .big{font-size:19px;font-weight:700;margin-bottom:14px;letter-spacing:-.012em}
+.ask-a p{font-size:15px;color:var(--ink-2)}
+.srcbtn{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--mint-br);background:#F4FBF8;color:var(--teal-t);border-radius:var(--r-s);padding:10px 15px;font-size:15px;font-weight:600;margin-top:4px}
+.srcbtn:hover{background:var(--mint);border-color:var(--teal)}
+.srcbtn svg{width:16px;height:16px}
+.demo-lab{font-size:13.5px;color:var(--muted);margin-bottom:26px}
+.ask-more{border-top:1px solid var(--line);padding-top:18px}
+.ask-more h4{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:11px}
+.qbtn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:var(--r-s);padding:12px 15px;font-size:14.5px;color:var(--ink-2);margin-bottom:8px;line-height:1.4}
+.qbtn:hover{border-color:var(--teal);color:var(--ink)}
+.qbtn[aria-pressed="true"]{border-color:var(--teal);background:var(--mint);color:var(--teal-t);font-weight:600}
+
+/* ---------------- portal switch ---------------- */
+.pswitch{position:sticky;top:0;z-index:5;background:var(--navy);color:#CFDCE8;display:flex;align-items:center;gap:16px;padding:9px 18px;font-size:13.5px;flex-wrap:wrap}
+.pswitch .seg{display:inline-flex;background:#163152;border-radius:var(--r-s);padding:3px}
+.pswitch .seg button{padding:6px 15px;border-radius:6px;font-size:13.5px;font-weight:600;color:#9FB4C8}
+.pswitch .seg button[aria-pressed="true"]{background:#F3F7FA;color:var(--navy)}
+.pswitch .note{color:#8BA2B8;max-width:72ch}
+.pswitch .note b{color:#D4E2EE;font-weight:600}
+
+@media (max-width:1180px){
+  .app{grid-template-columns:220px minmax(0,1fr)}
+  .ask{grid-column:1 / -1;border-top:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{flex-direction:row;align-items:center;gap:18px;padding:14px;overflow-x:auto}
+  .side nav{flex-direction:row}
+  .side-foot{display:none}
+  .main{padding:18px 16px 40px;border-right:0}
+  .title-row h1{font-size:30px}
+}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.pane.on,.ask-a{animation:f .16s ease-out}}
+@keyframes f{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<div class="pswitch">
+  <div class="seg" role="group" aria-label="Portal">
+    <button type="button" id="b-pro" aria-pressed="true">MLS Legal — Professional</button>
+    <button type="button" id="b-per" aria-pressed="false">Alex Morgan — Personal</button>
+  </div>
+  <div class="note" id="pnote"></div>
+</div>
+
+<div class="app">
+
+  <aside class="side">
+    <div class="brand">LINDEX</div>
+    <nav id="side-nav"></nav>
+    <div class="side-foot">
+      <b>Walkthrough</b>
+      Fictional matter. No real person, firm or document appears here.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="crumbs">
+      <button class="c" type="button" id="crumb-root"></button>
+      <span class="s">/</span>
+      <span class="cur" id="crumb-cur"></span>
+      <span class="chip">Sample matter</span>
+    </div>
+
+    <div class="title-row">
+      <div>
+        <h1>Alex Morgan</h1>
+        <div class="sub" id="subtitle"></div>
+      </div>
+      <span class="pill">Open</span>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <!-- ============ PROFESSIONAL ============ -->
+    <section class="pane" id="pro-overview">
+      <button class="next" type="button" data-tab="pro-tasks">
+        <div class="lab">Next action</div>
+        <div class="act">Confirm whether Alex appealed</div>
+        <div class="due">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>
+          22 Jan 2027
+        </div>
+      </button>
+
+      <div class="card">
+        <h3>Matter timeline</h3>
+        <ul class="tl">
+          <li><button type="button" data-tab="pro-timeline"><span class="d">11 Jan</span><span class="e">Enquiry received</span><span class="go">Open</span></button></li>
+          <li><button type="button" data-doc="resignation"><span class="d">8 Jan</span><span class="e">Resignation email</span><span class="go">Open</span></button></li>
+          <li><button type="button" data-doc="outcome"><span class="d">7 Jan</span><span class="e">Grievance outcome</span><span class="go">Open</span></button></li>
+          <li><button type="button" data-doc="grievance"><span class="d">4 Jan</span><span class="e">Grievance submitted</span><span class="go">Open</span></button></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Matter details</h3>
+        <ul class="rows">
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v12H3z"/><path d="M8 7V5h8v2"/></svg></div>
+            <div><div class="nm">Employment — grievance and resignation</div><div class="mt">Fee earner: M. Dhliwayo · Supervisor: not set</div></div><span class="open"></span></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+            <div><div class="nm">Alder Quay Retail Ltd</div><div class="mt">Respondent employer</div></div><span class="open"></span></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/></svg></div>
+            <div><div class="nm">Connected to Alex's own case</div><div class="mt">Engagement granted 11 Jan 2027 · Alex can revoke at any time</div></div><span class="open"></span></li>
+        </ul>
+        <div class="wn"><b>Walkthrough note.</b> The engagement is the object that links Alex's case to this matter. DEC-001 is agreed: the case belongs to Alex, not to the firm, so this row describes a grant of access rather than ownership.</div>
+      </div>
+    </section>
+
+    <section class="pane" id="pro-documents">
+      <div class="card">
+        <h3>Documents on this matter</h3>
+        <ul class="rows">
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4"/></svg></div>
+            <div><div class="nm">Grievance outcome letter</div><div class="mt">7 Jan 2027 · from Alder Quay Retail Ltd · 1 firm note</div></div>
+            <button class="open" type="button" data-doc="outcome">Open</button></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4"/></svg></div>
+            <div><div class="nm">Resignation email</div><div class="mt">8 Jan 2027 · from Alex Morgan</div></div>
+            <button class="open" type="button" data-doc="resignation">Open</button></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4"/></svg></div>
+            <div><div class="nm">Grievance letter</div><div class="mt">4 Jan 2027 · from Alex Morgan</div></div>
+            <button class="open" type="button" data-doc="grievance">Open</button></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4"/></svg></div>
+            <div><div class="nm">Contract of employment</div><div class="mt">3 Mar 2024 · shared by Alex</div></div><span class="open"></span></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/></svg></div>
+            <div><div class="nm">Enquiry form</div><div class="mt">11 Jan 2027 · firm document · not visible to Alex</div></div><span class="open"></span></li>
+        </ul>
+        <div class="wn"><b>Walkthrough note.</b> The last row is the firm's own material. Professional journey step 6 records that the portal currently has evidence review but no firm upload path, and that firm material should attach to the matter rather than to Alex's case. This row is what that decision looks like once taken.</div>
+      </div>
+    </section>
+
+    <section class="pane" id="pro-timeline">
+      <div class="card">
+        <h3>Timeline</h3>
+        <ul class="tl">
+          <li><button type="button" data-tab="pro-tasks"><span class="d">22 Jan</span><span class="e">Confirm whether Alex appealed — due</span><span class="go">Open</span></button></li>
+          <li><div class="static"><span class="d">11 Jan</span><span class="e">Enquiry received · matter opened by MLS Legal</span><span class="go"></span></div></li>
+          <li><button type="button" data-doc="resignation"><span class="d">8 Jan</span><span class="e">Resignation email sent to Alder Quay Retail Ltd</span><span class="go">Open</span></button></li>
+          <li><button type="button" data-doc="outcome"><span class="d">7 Jan</span><span class="e">Grievance outcome sent, 14:20 — not upheld</span><span class="go">Open</span></button></li>
+          <li><button type="button" data-doc="grievance"><span class="d">4 Jan</span><span class="e">Grievance submitted to line manager</span><span class="go">Open</span></button></li>
+          <li><div class="static"><span class="d">3 Mar 24</span><span class="e">Employment began</span><span class="go"></span></div></li>
+        </ul>
+      </div>
+      <div class="gap">
+        <h4>A gap the timeline makes visible</h4>
+        <p>The outcome letter gives five working days to appeal, which expired on 14 January. The resignation is dated 8 January. Nothing between those two dates is on the file. That absence is what the next action exists to resolve — and it is why the second Ask LINDEX answer refuses rather than guesses.</p>
+      </div>
+    </section>
+
+    <section class="pane" id="pro-tasks">
+      <div class="card">
+        <h3>Tasks</h3>
+        <div class="task hot">
+          <div class="box"></div>
+          <div><div class="t">Confirm whether Alex appealed</div>
+            <div class="m">Due 22 Jan 2027 · M. Dhliwayo · raised from the grievance outcome letter</div></div>
+        </div>
+        <div class="task"><div class="box"></div>
+          <div><div class="t">Request the appeal correspondence from Alder Quay, if any</div><div class="m">Due 29 Jan 2027 · M. Dhliwayo</div></div></div>
+        <div class="task"><div class="box"></div>
+          <div><div class="t">Diarise the limitation date</div><div class="m">No date set</div></div></div>
+      </div>
+      <div class="wn"><b>Walkthrough note.</b> The first task was raised from a document rather than from a blank box. Personal journey step 8 names the failure mode for tasks as <i>becomes a second to-do list nobody opens</i>; keeping every task attached to the thing that caused it is the answer being proposed.</div>
+    </section>
+
+    <section class="pane" id="pro-doc-outcome">
+      <div class="doc">
+        <div class="doc-h"><h3>Grievance outcome letter</h3><span class="meta">Sent 7 January 2027 at 14:20 · PDF · 2 pages</span></div>
+        <div class="doc-b">
+          <div class="hd">Alder Quay Retail Ltd · People Team<br>7 January 2027</div>
+          <p>Dear Alex,</p>
+          <p><strong>Outcome of your grievance dated 4 January 2027</strong></p>
+          <p>Thank you for raising your grievance. I have now completed my investigation, which included meeting with you on 6 January and reviewing the rota records for the period in question.</p>
+          <p>Having considered the matter, I do not uphold your grievance. I was not able to establish that the changes to your shift pattern were applied to you differently from other members of the team.</p>
+          <p>If you are dissatisfied with this outcome you have the right to appeal. Any appeal must be made in writing to the Regional Manager <strong>within five working days</strong> of the date of this letter.</p>
+          <div class="sig">Yours sincerely,<br>J. Whitfield<br>People Partner</div>
+        </div>
+      </div>
+
+      <div class="lock" id="firm-note">
+        <div class="hdr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          Firm note — not visible to Alex
+        </div>
+        <p>Five working days from 7 January expires 14 January. The resignation is dated 8 January, so a resignation came before any appeal could have been determined. Establish whether an appeal was lodged at all before we characterise the resignation: if none was, we should expect an argument on the ACAS Code and on whether the grievance process was exhausted. Raise it with Alex gently — they may not know an appeal was possible.</p>
+        <div class="by">M. Dhliwayo · 12 January 2027 · attached to this document on the matter</div>
+      </div>
+
+      <div class="wn"><b>This is the boundary Michael asked to see.</b> The note sits on the firm's copy of the document, attached to the matter rather than to Alex's case. Switch to Alex's portal at the top of the page and open the same letter: the note is not hidden there behind a permission check — it is simply not part of what Alex's case contains. Product principle 4: the client's view and the firm's view are never merged.</div>
+    </section>
+
+    <section class="pane" id="pro-doc-grievance">
+      <div class="doc">
+        <div class="doc-h"><h3>Grievance letter</h3><span class="meta">4 January 2027 · shared by Alex</span></div>
+        <div class="doc-b">
+          <div class="hd">From Alex Morgan to S. Reyes, Store Manager<br>4 January 2027</div>
+          <p>Dear Sam,</p>
+          <p>I am writing to raise a formal grievance about the changes to my shift pattern since November.</p>
+          <p>Since 10 November my shifts have been moved to evenings and weekends with less than a week's notice on four occasions. I have asked twice in person for this to be reviewed because of my caring responsibilities, and nothing has changed. As far as I can see the same changes have not been applied to other members of the team.</p>
+          <p>I would like this dealt with under the company's grievance procedure.</p>
+          <div class="sig">Alex Morgan</div>
+        </div>
+      </div>
+      <div class="wn"><b>Walkthrough note.</b> Alex uploaded this on their own case before the firm was involved, and it reached the matter through the engagement. The same document, one copy, two views.</div>
+    </section>
+
+    <section class="pane" id="pro-doc-resignation">
+      <div class="doc">
+        <div class="doc-h"><h3>Resignation email</h3><span class="meta">8 January 2027 at 08:41 · shared by Alex</span></div>
+        <div class="doc-b">
+          <div class="hd">From: alex.morgan@example.com<br>To: people@alderquay.example<br>8 January 2027, 08:41</div>
+          <p>Sam, J.,</p>
+          <p>After yesterday's outcome I don't feel I can carry on. The rota situation hasn't changed since November and I've now been told there's nothing wrong with it. I'm resigning with effect from today.</p>
+          <p>I'll return my uniform and key fob this week.</p>
+          <div class="sig">Alex</div>
+        </div>
+      </div>
+      <div class="gap">
+        <h4>Why the next action matters</h4>
+        <p>This email is sent the morning after the outcome and refers to it directly. Whether an appeal was lodged in the six days that followed changes how this document reads. The file does not say.</p>
+      </div>
+    </section>
+
+    <!-- ============ PERSONAL ============ -->
+    <section class="pane" id="per-overview">
+      <div class="card">
+        <h3>Your case</h3>
+        <ul class="rows">
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v12H3z"/><path d="M8 7V5h8v2"/></svg></div>
+            <div><div class="nm">Shift pattern grievance — Alder Quay Retail</div><div class="mt">Opened 4 January 2027 · 4 items of evidence</div></div><span class="open"></span></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div><div class="nm">MLS Legal can see this case</div><div class="mt">You granted access on 11 January 2027. You can remove it at any time.</div></div><span class="open"></span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>What happened, in order</h3>
+        <ul class="tl">
+          <li><button type="button" data-doc="resignation"><span class="d">8 Jan</span><span class="e">You resigned</span><span class="go">Open</span></button></li>
+          <li><button type="button" data-doc="outcome"><span class="d">7 Jan</span><span class="e">The company replied to your grievance</span><span class="go">Open</span></button></li>
+          <li><button type="button" data-doc="grievance"><span class="d">4 Jan</span><span class="e">You submitted your grievance</span><span class="go">Open</span></button></li>
+        </ul>
+      </div>
+
+      <div class="wn"><b>Walkthrough note.</b> Same dispute, same documents, different vocabulary. Alex has a <i>case</i>; the firm has a <i>matter</i>. The Glossary keeps those apart deliberately, and the two portals are where that distinction earns its keep.</div>
+    </section>
+
+    <section class="pane" id="per-evidence">
+      <div class="card">
+        <h3>Your evidence</h3>
+        <ul class="rows">
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4"/></svg></div>
+            <div><div class="nm">Grievance outcome letter</div><div class="mt">7 Jan 2027 · added by you</div></div>
+            <button class="open" type="button" data-doc="outcome">Open</button></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4"/></svg></div>
+            <div><div class="nm">Resignation email</div><div class="mt">8 Jan 2027 · added by you</div></div>
+            <button class="open" type="button" data-doc="resignation">Open</button></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4"/></svg></div>
+            <div><div class="nm">Grievance letter</div><div class="mt">4 Jan 2027 · added by you</div></div>
+            <button class="open" type="button" data-doc="grievance">Open</button></li>
+          <li><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6v20h12V6z"/><path d="M14 2v4h4"/></svg></div>
+            <div><div class="nm">Contract of employment</div><div class="mt">3 Mar 2024 · added by you</div></div><span class="open"></span></li>
+        </ul>
+        <div class="wn"><b>Four items, not five.</b> The firm's enquiry form is on the matter and does not appear here.</div>
+      </div>
+    </section>
+
+    <section class="pane" id="per-doc-outcome">
+      <div class="doc">
+        <div class="doc-h"><h3>Grievance outcome letter</h3><span class="meta">Received 7 January 2027 · PDF · 2 pages</span></div>
+        <div class="doc-b">
+          <div class="hd">Alder Quay Retail Ltd · People Team<br>7 January 2027</div>
+          <p>Dear Alex,</p>
+          <p><strong>Outcome of your grievance dated 4 January 2027</strong></p>
+          <p>Thank you for raising your grievance. I have now completed my investigation, which included meeting with you on 6 January and reviewing the rota records for the period in question.</p>
+          <p>Having considered the matter, I do not uphold your grievance. I was not able to establish that the changes to your shift pattern were applied to you differently from other members of the team.</p>
+          <p>If you are dissatisfied with this outcome you have the right to appeal. Any appeal must be made in writing to the Regional Manager <strong>within five working days</strong> of the date of this letter.</p>
+          <div class="sig">Yours sincerely,<br>J. Whitfield<br>People Partner</div>
+        </div>
+      </div>
+      <div class="wn"><b>The same letter, with nothing removed.</b> There is no greyed-out panel here and no "1 note hidden" marker, because a marker would itself disclose that the firm has formed a view. Alex's case simply does not contain the firm's note. Compare the professional view of this document using the switch at the top.</div>
+    </section>
+
+    <section class="pane" id="per-doc-grievance">
+      <div class="doc">
+        <div class="doc-h"><h3>Grievance letter</h3><span class="meta">4 January 2027 · added by you</span></div>
+        <div class="doc-b">
+          <div class="hd">From Alex Morgan to S. Reyes, Store Manager<br>4 January 2027</div>
+          <p>Dear Sam,</p>
+          <p>I am writing to raise a formal grievance about the changes to my shift pattern since November.</p>
+          <p>Since 10 November my shifts have been moved to evenings and weekends with less than a week's notice on four occasions. I have asked twice in person for this to be reviewed because of my caring responsibilities, and nothing has changed. As far as I can see the same changes have not been applied to other members of the team.</p>
+          <p>I would like this dealt with under the company's grievance procedure.</p>
+          <div class="sig">Alex Morgan</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="per-doc-resignation">
+      <div class="doc">
+        <div class="doc-h"><h3>Resignation email</h3><span class="meta">8 January 2027 at 08:41 · added by you</span></div>
+        <div class="doc-b">
+          <div class="hd">From: alex.morgan@example.com<br>To: people@alderquay.example<br>8 January 2027, 08:41</div>
+          <p>Sam, J.,</p>
+          <p>After yesterday's outcome I don't feel I can carry on. The rota situation hasn't changed since November and I've now been told there's nothing wrong with it. I'm resigning with effect from today.</p>
+          <p>I'll return my uniform and key fob this week.</p>
+          <div class="sig">Alex</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="per-tasks">
+      <div class="card">
+        <h3>Your notes and tasks</h3>
+        <div class="task"><div class="box"></div>
+          <div><div class="t">Find the rota printouts from November</div><div class="m">No date set</div></div></div>
+        <div class="task"><div class="box"></div>
+          <div><div class="t">Reply to MLS Legal about the appeal question</div><div class="m">Due 20 Jan 2027</div></div></div>
+      </div>
+      <div class="gap">
+        <h4>Undecided in the foundations</h4>
+        <p>Notes and tasks sits above the MVP cut line marked <i>undecided</i>, and Story map open question 4 asks whether it is essential or the first thing to cut. Shown here so the question is visible, not because it is settled.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <aside class="ask">
+    <h2>Ask LINDEX</h2>
+    <div class="ask-q" id="ask-q"></div>
+    <div class="ask-a" id="ask-a"></div>
+    <div class="demo-lab">Demo response</div>
+    <div class="ask-more">
+      <h4>Try the other question</h4>
+      <div id="ask-list"></div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+const DOCS={
+  pro:{outcome:"pro-doc-outcome",grievance:"pro-doc-grievance",resignation:"pro-doc-resignation"},
+  per:{outcome:"per-doc-outcome",grievance:"per-doc-grievance",resignation:"per-doc-resignation"}
+};
+
+const PORTAL={
+  pro:{
+    note:'<b>You are in the firm\'s portal.</b> Same dispute as Alex\'s, seen from MLS Legal. Switch across to see what Alex can and cannot see.',
+    subtitle:"Alder Quay Retail Ltd",
+    root:"Matters", cur:"MLS-PILOT-001",
+    nav:[{t:"Matters",v:"pro-overview",i:"folder"},{t:"Documents",v:"pro-documents",i:"file"},{t:"Tasks",v:"pro-tasks",i:"check"}],
+    tabs:[{t:"Overview",v:"pro-overview"},{t:"Documents",v:"pro-documents"},{t:"Timeline",v:"pro-timeline"},{t:"Tasks",v:"pro-tasks"}],
+    home:"pro-overview",
+    ask:[
+      {q:"When was the grievance outcome sent?",
+       big:"7 January 2027 at 14:20.",
+       body:"",
+       src:{t:"Grievance outcome letter",d:"outcome"}},
+      {q:"Did Alex appeal the grievance outcome?",
+       big:"The file doesn’t establish that.",
+       body:"The outcome letter sets out a right of appeal in writing within five working days, which would have expired on 14 January 2027. Nothing on this matter records an appeal being made, acknowledged or refused. The resignation email is dated 8 January. Confirming this is the next action on the matter, due 22 January.",
+       src:{t:"Grievance outcome letter",d:"outcome"}}
+    ]
+  },
+  per:{
+    note:'<b>You are in Alex\'s portal.</b> Alex owns this case. The firm\'s notes are not part of it.',
+    subtitle:"Your case · Alder Quay Retail Ltd",
+    root:"My case", cur:"Shift pattern grievance",
+    nav:[{t:"My case",v:"per-overview",i:"folder"},{t:"Evidence",v:"per-evidence",i:"file"},{t:"Notes and tasks",v:"per-tasks",i:"check"}],
+    tabs:[{t:"Overview",v:"per-overview"},{t:"Evidence",v:"per-evidence"},{t:"Notes and tasks",v:"per-tasks"}],
+    home:"per-overview",
+    ask:[
+      {q:"When did the company reply to my grievance?",
+       big:"7 January 2027 at 14:20.",
+       body:"",
+       src:{t:"Grievance outcome letter",d:"outcome"}},
+      {q:"Did I appeal the outcome?",
+       big:"Nothing in your case shows that.",
+       body:"The outcome letter says any appeal had to be in writing to the Regional Manager within five working days, so by 14 January 2027. There is no appeal letter or reply in your evidence. If you did send one, adding it here would complete the picture.",
+       src:{t:"Grievance outcome letter",d:"outcome"}}
+    ]
+  }
+};
+
+const ICONS={
+  folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  file:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'
+};
+
+let portal="pro", view="pro-overview", askIx=0;
+
+const $=id=>document.getElementById(id);
+
+const SIDE={"pro-doc-outcome":"pro-documents","pro-doc-grievance":"pro-documents","pro-doc-resignation":"pro-documents",
+            "pro-timeline":"pro-overview","per-doc-outcome":"per-evidence","per-doc-grievance":"per-evidence",
+            "per-doc-resignation":"per-evidence"};
+const navLit=v=>String((SIDE[view]||view)===v);
+
+function render(){
+  const P=PORTAL[portal];
+  $("pnote").innerHTML=P.note;
+  $("b-pro").setAttribute("aria-pressed",String(portal==="pro"));
+  $("b-per").setAttribute("aria-pressed",String(portal==="per"));
+  $("subtitle").textContent=P.subtitle;
+  $("crumb-root").textContent=P.root;
+  $("crumb-cur").textContent=P.cur;
+
+  $("side-nav").innerHTML=P.nav.map(n=>
+    `<button type="button" class="nav" data-tab="${n.v}" aria-current="${navLit(n.v)}">${ICONS[n.i]}<span>${n.t}</span></button>`).join("");
+
+  // a document view keeps its parent tab lit, so the reader never loses their place
+  const PARENT={"pro-doc-outcome":"pro-documents","pro-doc-grievance":"pro-documents","pro-doc-resignation":"pro-documents",
+                "per-doc-outcome":"per-evidence","per-doc-grievance":"per-evidence","per-doc-resignation":"per-evidence"};
+  const lit=PARENT[view]||view;
+  $("tabs").innerHTML=P.tabs.map(t=>
+    `<button type="button" class="tab" data-tab="${t.v}" aria-current="${lit===t.v}">${t.t}</button>`).join("");
+
+  document.querySelectorAll(".pane").forEach(el=>el.classList.toggle("on",el.id===view));
+
+  const a=P.ask[askIx];
+  $("ask-q").textContent=a.q;
+  $("ask-a").innerHTML=
+    `<div class="big">${a.big}</div>`+
+    (a.body?`<p>${a.body}</p>`:"")+
+    (a.src?`<button class="srcbtn" type="button" data-doc="${a.src.d}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4"/></svg>${a.src.t}</button>`:"");
+  $("ask-list").innerHTML=P.ask.map((x,i)=>
+    `<button type="button" class="qbtn" data-ask="${i}" aria-pressed="${i===askIx}">${x.q}</button>`).join("");
+}
+
+document.addEventListener("click",e=>{
+  const tab=e.target.closest("[data-tab]");
+  if(tab){ view=tab.dataset.tab; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+
+  const doc=e.target.closest("[data-doc]");
+  if(doc){ view=DOCS[portal][doc.dataset.doc]; render(); window.scrollTo({top:0,behavior:"smooth"}); return; }
+
+  const ask=e.target.closest("[data-ask]");
+  if(ask){ askIx=Number(ask.dataset.ask); render(); return; }
+
+  if(e.target.closest("#crumb-root")){ view=PORTAL[portal].home; render(); }
+});
+
+function swap(to){
+  if(portal===to) return;
+  // keep the reader on the equivalent page across the switch
+  const map={ "pro-doc-outcome":"per-doc-outcome","pro-doc-grievance":"per-doc-grievance","pro-doc-resignation":"per-doc-resignation",
+              "pro-documents":"per-evidence","pro-tasks":"per-tasks","pro-overview":"per-overview","pro-timeline":"per-overview" };
+  const rev=Object.fromEntries(Object.entries(map).map(([k,v])=>[v,k]));
+  const next = to==="per" ? (map[view]||"per-overview") : (rev[view]||"pro-overview");
+  portal=to; view=next; askIx=0; render();
+}
+$("b-pro").addEventListener("click",()=>swap("pro"));
+$("b-per").addEventListener("click",()=>swap("per"));
+
+render();
+</script>
+</body>
+</html>
